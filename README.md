@@ -27,5 +27,7 @@ Restaure o snapshot da VM ao final dos experimentos.
 
 ## Defesas, Detecção e Recuperação
 -Backups 3-2-1 e imutabilidade: Mantenha cópias offline ou com bloqueio de exclusão/alteração para garantir recuperação sem pagamento de resgate.
+
 -Controle de acesso e EDR: Aplique princípio do menor privilégio, Controlled Folder Access / bloqueio de alterações em massa e regras de ransomware canary files.
+
 -Isolamento de rede e resposta: Segmente compartilhamentos SMB/rede e tenha playbooks de contenção testados.
