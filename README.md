@@ -1,51 +1,36 @@
 # Simulador de Ransomware (Estudo em Cibersegurança)
 
-Projeto educacional em Python que simula o funcionamento básico de um *ransomware* utilizando criptografia simétrica (`Fernet`) em um diretório controlado (`test_files`). O objetivo é compreender na prática a varredura de arquivos, a geração/uso de chaves criptográficas e o impacto operacional desse tipo de ameaça, servindo como base para estudos de defesa e resposta a incidentes.
+Projeto educacional em Python que simula o funcionamento básico de um ransomware usando criptografia simétrica (Fernet) da biblioteca cryptography sobre um diretório controlado (test_files). O objetivo é estudar na prática a varredura recursiva de arquivos, a geração e o uso de chaves simétricas, o impacto de sobrescrita de conteúdo e as medidas de defesa e resposta a incidentes.
 
-> **Aviso Legal / Uso Ético:** Este código tem finalidade estritamente acadêmica e de aprendizado em cibersegurança. Execute apenas em ambiente isolado (máquina virtual ou pasta descartável) e nunca em sistemas, arquivos pessoais ou redes sem autorização expressa.
+Aviso legal e uso ético: este código tem finalidade estritamente acadêmica e defensiva. Execute apenas em ambiente isolado (máquina virtual com snapshot ou pasta descartável) e nunca em sistemas, arquivos pessoais ou redes sem autorização expressa.
 
-## Como o Script Funciona
+## Arquitetura e Fluxo de Execução
 
-O fluxo principal (`main()`) executa seis etapas:
+O script é organizado em seis funções principais acionadas por main():
 
-1. **Geração da chave (`gerar_chave`)**: cria uma chave simétrica via `Fernet.generate_key()` e a salva localmente em `chave.key`.
-2. **Carregamento da chave (`carregar_chave`)**: lê os bytes salvos em `chave.key`.
-3. **Descoberta de arquivos (`encontrar_arquivos`)**: percorre recursivamente o diretório `test_files` com `os.walk`, ignorando o próprio script (`ransoware.py`) e arquivos de chave (`.key`).
-4. **Criptografia (`criptografar_arquivo`)**: lê o conteúdo binário de cada arquivo encontrado, aplica `Fernet(chave).encrypt()` e sobrescreve o arquivo original.
-5. **Nota simulada (`criar_mensagem_resgate`)**: gera o arquivo `LEIA ISSO.txt` no diretório de execução com uma mensagem fictícia de resgate.
-6. **Saída no terminal**: exibe a confirmação de execução.
+1. gerar_chave(): gera uma chave simétrica com Fernet.generate_key() e grava os bytes em chave.key no diretório de execução.
+2. carregar_chave(): lê e retorna o conteúdo binário armazenado em chave.key.
+3. criptografar_arquivo(arquivo, chave): instancia Fernet(chave), lê o arquivo alvo em modo binário ("rb"), aplica f.encrypt(dados) e sobrescreve o mesmo arquivo ("wb") com o conteúdo cifrado.
+4. encontrar_arquivos(diretorio): percorre recursivamente o diretório informado com os.walk, montando caminhos completos e ignorando arquivos cujo nome seja "ransoware.py" ou que terminem com ".key".
+5. criar_mensagem_resgate(): cria o arquivo LEIA ISSO.txt no diretório de execução com uma mensagem fictícia de cobrança de resgate.
+6. main(): executa a sequência completa tendo "test_files" como diretório alvo e imprime a confirmação no terminal.
 
-## Pré-requisitos
+## Dependências
 
-- **Python 3**
-- Biblioteca **`cryptography`**
+- Python 3
+- cryptography (módulo cryptography.fernet)
 
-###bash
-pip install cryptography
+## Limitações e Comportamentos Observados no Código
 
-#Execução Segura em Laboratório
-   Clone o repositório em um ambiente isolado:
+- Alvo fixo e sem descriptografia embutida: o script atua apenas sobre "test_files" e não inclui rotina de reversão (decrypt()).
+- Chave local sem exfiltração: por ser um modelo didático, chave.key permanece no disco local, sem envio por rede nem encapsulamento assimétrico.
+- Sobrescrita de chave em reexecuções: chamar gerar_chave() novamente substitui chave.key e pode cifrar novamente arquivos já alterados, inviabilizando a recuperação com a chave anterior.
+- Detalhes de implementação presentes no código: o filtro de exclusão compara com o literal "ransoware.py" (grafia do próprio script), e criar_mensagem_resgate() concatena linhas sem quebra de linha explícita na primeira chamada.
 
-git clone [https://github.com/ThiagoAbrahao/Ransomware.git](https://github.com/ThiagoAbrahao/Ransomware.git)
-cd Ransomware
+## Defesa, Detecção e Recuperação
 
-#Crie a pasta de testes (test_files) com arquivos fictícios (nunca use dados reais):
+- Backups 3-2-1 e imutabilidade: manter cópias fora do domínio principal e protegidas contra exclusão ou alteração reduz a necessidade de pagamento.
+- Controle de acesso e superfície: aplicar princípio do menor privilégio, restringir permissões de escrita e isolar ambientes de teste.
+- Telemetria e resposta: monitorar picos de leitura/escrita, renomeações em massa, criação de notas de texto inesperadas e execução de scripts a partir de diretórios temporários.
 
-mkdir test_files
-   echo "arquivo de teste" > test_files/exemplo.txt
-
-mkdir test_files
-echo "arquivo de teste" > test_files/exemplo.txt
-
-#Execute o script (verifique o nome exato do arquivo .py no repositório, ex.: ransoware.py):
-
-python ransoware.py
-
--Após o teste, você pode inspecionar a geração de chave.key, LEIA ISSO.txt e o conteúdo cifrado dentro de test_files.
-
-##Observações Técnicas e Lições de Defesa
--Escopo local e chave em texto claro: por ser um modelo didático, a chave é salva localmente em chave.key (sem exfiltração nem criptografia assimétrica), e o alvo está fixo em "test_files".
-
--Reversibilidade: como o algoritmo é simétrico (Fernet), manter chave.key intacta permite reverter os dados usando o método decrypt() em um script de descriptografia correspondente.
-
--Mitigação no mundo real: backups 3-2-1/imutáveis, princípio do menor privilégio, monitoramento de leitura/escrita em massa e políticas de EDR reduzem drasticamente o impacto desse tipo de ataque.
+Autor: Thiago Abrahao (https://github.com/ThiagoAbrahao)
