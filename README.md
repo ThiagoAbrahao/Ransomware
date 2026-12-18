@@ -33,4 +33,3 @@ O script é organizado em seis funções principais acionadas por main():
 - Controle de acesso e superfície: aplicar princípio do menor privilégio, restringir permissões de escrita e isolar ambientes de teste.
 - Telemetria e resposta: monitorar picos de leitura/escrita, renomeações em massa, criação de notas de texto inesperadas e execução de scripts a partir de diretórios temporários.
 
-Autor: Thiago Abrahao (https://github.com/ThiagoAbrahao)
