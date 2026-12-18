@@ -20,7 +20,7 @@ O fluxo principal (`main()`) executa seis etapas:
 - **Python 3**
 - Biblioteca **`cryptography`**
 
-``bash
+#bash
 pip install cryptography
 
 #Execução Segura em Laboratório
